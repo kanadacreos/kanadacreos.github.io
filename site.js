@@ -117,33 +117,56 @@ art.addEventListener('touchend',e=>{
   startX=null;
 },{passive:true});
 
-const copyMail=$('.copy-mail');
-if(navigator.clipboard?.writeText) {
-  const email=$('.mail-bar a');
-  const status=$('.copy-status');
-  const feedback={
-    en:['Email copied','Copy the selected address'],
-    ru:['Адрес скопирован','Скопируйте выделенный адрес'],
-    fr:['Adresse copiée','Copiez l’adresse sélectionnée']
-  };
+const headerMail=$('.header-mail');
+const emailLink=$('.mail-bar a');
+const emailAddress=emailLink.textContent.trim();
+const feedback={
+  en:['Email copied','Copy the selected address'],
+  ru:['Адрес скопирован','Скопируйте выделенный адрес'],
+  fr:['Adresse copiée','Copiez l’adresse sélectionnée']
+};
+for(const button of all('.copy-mail')) {
+  const box=button.parentElement;
+  const status=box.querySelector('.copy-status');
+  const address=box.querySelector('.mail-address') || emailLink;
   let timer;
-  copyMail.hidden=false;
-  copyMail.addEventListener('click',async()=>{
-    let result=0;
-    try { await navigator.clipboard.writeText(email.textContent.trim()); }
-    catch {
+  function reset() {
+    clearTimeout(timer);
+    status.textContent='';
+    box.classList.remove('show-tip');
+  }
+  button.hidden=false;
+  button.addEventListener('click',async()=>{
+    reset();
+    const [success,manual]=feedback[document.documentElement.lang.slice(0,2)];
+    box.classList.remove('dismissed');
+    box.classList.add('show-tip');
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      status.textContent=success;
+      timer=setTimeout(reset,2200);
+    } catch {
+      status.textContent=manual;
       const range=document.createRange();
-      range.selectNodeContents(email.lastChild);
+      range.selectNodeContents(address.lastChild);
       const selection=window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      result=1;
+      timer=setTimeout(reset,10000);
     }
-    const lang=document.documentElement.lang.slice(0,2);
-    status.textContent=feedback[lang][result];
-    clearTimeout(timer);
-    timer=setTimeout(()=>{status.textContent='';},result?5000:2000);
   });
+  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))reset();});
+  if(box===headerMail) {
+    button.addEventListener('keydown',e=>{
+      if(e.key==='Escape') {
+        reset();
+        box.classList.add('dismissed');
+      }
+    });
+    box.addEventListener('pointerenter',()=>box.classList.remove('dismissed'));
+    button.addEventListener('focus',()=>box.classList.remove('dismissed'));
+    button.addEventListener('blur',reset);
+  }
 }
 
 // Preserve the original English markup for no-script visitors and EN switching.
@@ -216,9 +239,9 @@ if(navigator.clipboard?.writeText) {
   translate('footer h2','Обсудим ','Parlons de ');
   translate('footer h2 em','ваш проект?','votre projet.');
   translate('.channel','Канал в Telegram','Chaîne Telegram');
-  translate('.socials a[href^="mailto:"]','Написать на kanadacreos@gmail.com','Écrire à kanadacreos@gmail.com','aria-label');
   translate('.socials a[href="https://t.me/lushapqq"]','Написать мне в Telegram','M’écrire sur Telegram','aria-label');
-  for(const attr of ['aria-label','title']) translate('.copy-mail','Скопировать адрес','Copier l’adresse e-mail',attr);
+  translate('.copy-mail','Скопировать адрес','Copier l’adresse e-mail','aria-label');
+  translate('.mail-bar .copy-mail','Скопировать адрес','Copier l’adresse e-mail','title');
   translate('.footline a:last-child','Наверх','Haut de page');
   translate('button.close','Закрыть','Fermer','aria-label');
   translate('[role=alert]','Не удалось загрузить файл. Проверьте подключение и попробуйте ещё раз.','Impossible de charger le fichier. Vérifiez votre connexion et réessayez.');
@@ -229,7 +252,8 @@ if(navigator.clipboard?.writeText) {
     const locale=locales[code];
     document.documentElement.lang=locale.tag;
     bindings.forEach(update=>update(code));
-    $('.copy-status').textContent='';
+    for(const status of all('.copy-status')) status.textContent='';
+    headerMail.querySelector('.copy-status').dataset.hint=headerMail.querySelector('button').getAttribute('aria-label');
     trigger.querySelector('use').setAttribute('href','#flag-'+code);
     trigger.querySelector('span').textContent=code.toUpperCase();
     trigger.setAttribute('aria-label',locale.prompt+', '+locale.name);

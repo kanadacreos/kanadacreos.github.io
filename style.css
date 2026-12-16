@@ -31,6 +31,14 @@ nav a:hover,.socials a:hover,.footline>a:last-child:hover{color:#ed9cae}
 .socials:before{content:"";height:22px;border-left:1px solid #fff4;margin-right:clamp(10px,1.35vw,30px)}
 .socials a{width:40px;height:44px;justify-content:center}
 .socials .i{width:21px;height:21px}
+.header-mail{position:relative}
+.header-mail button{display:grid;place-items:center;width:40px;height:44px;transition:color .2s}
+.header-mail:hover button,.header-mail button:focus-visible{color:#ed9cae}
+.mail-tip{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:1;text-align:center;padding:9px 15px;border:1px solid var(--line);border-radius:12px;background:#241119;box-shadow:0 10px 24px #0005;font-size:.86rem}
+.header-mail.dismissed .mail-tip,.header-mail:not(:hover,:has(button:focus-visible),.show-tip) .mail-tip{opacity:0;pointer-events:none}
+.mail-tip .copy-status{display:block;color:#ffbdca}
+.mail-tip .mail-address{user-select:all}
+.mail-tip .copy-status:empty:before{content:attr(data-hint)}
 .menu{display:none}
 .hero{display:grid;grid-template-columns:52% 48%;align-items:center;padding-block:clamp(48px,4.2vw,72px) clamp(70px,5.9vw,108px)}
 .intro{padding-bottom:.8vw;position:relative;z-index:1}
@@ -109,14 +117,14 @@ footer{padding-top:clamp(65px,6vw,110px);background:linear-gradient(var(--wine),
 footer .wrap>.leaf{width:38px;height:38px;margin:auto}
 footer h2{margin:22px auto 38px;font-size:clamp(3.2rem,5.3vw,6rem)}
 .mail-bar{display:inline-flex;align-items:center;position:relative;background:var(--red);border:1px solid #aa425b;border-radius:99px;box-shadow:0 12px 40px #710f282b;font-size:clamp(1.05rem,1.42vw,1.42rem);letter-spacing:-.02em}
-.mail-bar a,.copy-mail{display:flex;align-items:center;justify-content:center;transition:background .2s}
+.mail-bar a,.mail-bar .copy-mail{display:flex;align-items:center;justify-content:center;transition:background .2s}
 .mail-bar a{gap:.65em;padding:0 1.3em 0 1.5em;min-height:3.25em;border-radius:99px 0 0 99px}
 .mail-bar a:has(+ [hidden]){border-radius:99px;padding-right:1.5em}
-.mail-bar a:hover,.copy-mail:hover{background:#ffffff12}
-.copy-mail{align-self:stretch;width:3em;min-width:44px;border-radius:0 99px 99px 0;position:relative}
-.copy-mail:before{content:"";position:absolute;left:0;height:46%;border-left:1px solid #fff4}
-.copy-mail .i{width:1.04em}
-.copy-status{position:absolute;top:calc(100% + 6px);left:0;width:100%;font-size:.84rem;letter-spacing:0;color:#ffced8}
+.mail-bar a:hover,.mail-bar .copy-mail:hover{background:#ffffff12}
+.mail-bar .copy-mail{align-self:stretch;width:3em;min-width:44px;border-radius:0 99px 99px 0;position:relative}
+.mail-bar .copy-mail:before{content:"";position:absolute;left:0;height:46%;border-left:1px solid #fff4}
+.mail-bar .copy-mail .i{width:1.04em}
+.mail-bar .copy-status{position:absolute;top:calc(100% + 6px);left:0;width:100%;font-size:.84rem;letter-spacing:0;color:#ffced8}
 .contact-links{display:flex;justify-content:center;margin:38px auto 0}
 .contact-links a,.channel{display:flex;align-items:center;justify-content:center;transition:color .2s}
 .contact-links a{position:relative;text-align:left;gap:14px;min-height:52px;padding:0 clamp(26px,3vw,54px);font-size:1.05rem;line-height:1.3}
