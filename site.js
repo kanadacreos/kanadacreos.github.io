@@ -117,6 +117,35 @@ art.addEventListener('touchend',e=>{
   startX=null;
 },{passive:true});
 
+const copyMail=$('.copy-mail');
+if(navigator.clipboard?.writeText) {
+  const email=$('.mail-bar a');
+  const status=$('.copy-status');
+  const feedback={
+    en:['Email copied','Copy the selected address'],
+    ru:['Адрес скопирован','Скопируйте выделенный адрес'],
+    fr:['Adresse copiée','Copiez l’adresse sélectionnée']
+  };
+  let timer;
+  copyMail.hidden=false;
+  copyMail.addEventListener('click',async()=>{
+    let result=0;
+    try { await navigator.clipboard.writeText(email.textContent.trim()); }
+    catch {
+      const range=document.createRange();
+      range.selectNodeContents(email.lastChild);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      result=1;
+    }
+    const lang=document.documentElement.lang.slice(0,2);
+    status.textContent=feedback[lang][result];
+    clearTimeout(timer);
+    timer=setTimeout(()=>{status.textContent='';},result?5000:2000);
+  });
+}
+
 // Preserve the original English markup for no-script visitors and EN switching.
 (() => {
   const box=$('.language'), trigger=box.querySelector('.locale'), list=$('#languages');
@@ -153,8 +182,7 @@ art.addEventListener('touchend',e=>{
   translate('#headline em','цепляет','qui captive');
   translate('.intro p','Монтирую видео для Reels, TikTok, YouTube и брендов.','Montage vidéo pour Reels, TikTok, YouTube et les marques.');
   translate('.intro .primary','Мои работы','Voir les vidéos');
-  translate('.intro .btn:not(.primary)','Написать в Telegram','Sur Telegram');
-  translate('.intro .btn:not(.primary)','Написать в Telegram','Me contacter sur Telegram','aria-label');
+  translate('.intro a[href="#contact"]','Связаться','Me contacter');
   translate('.feature .caption span:first-child','В фокусе','À la une');
   translate('#work-heading','Мои работы','Réalisations');
   translate('[role=tablist]','Тип работы','Type de réalisation','aria-label');
@@ -187,10 +215,10 @@ art.addEventListener('touchend',e=>{
   });
   translate('footer h2','Обсудим ','Parlons de ');
   translate('footer h2 em','ваш проект?','votre projet.');
-  translate('footer .primary','Написать мне','M’écrire');
-  translate('footer .actions a:last-child','Открыть канал','Voir la chaîne');
-  translate('footer .actions a:last-child','Открыть канал в Telegram','Voir la chaîne Telegram','aria-label');
-  translate('.socials a:last-child,footer .primary','Написать мне в Telegram','M’écrire sur Telegram','aria-label');
+  translate('.channel','Канал в Telegram','Chaîne Telegram');
+  translate('.socials a[href^="mailto:"]','Написать на kanadacreos@gmail.com','Écrire à kanadacreos@gmail.com','aria-label');
+  translate('.socials a[href="https://t.me/lushapqq"]','Написать мне в Telegram','M’écrire sur Telegram','aria-label');
+  for(const attr of ['aria-label','title']) translate('.copy-mail','Скопировать адрес','Copier l’adresse e-mail',attr);
   translate('.footline a:last-child','Наверх','Haut de page');
   translate('button.close','Закрыть','Fermer','aria-label');
   translate('[role=alert]','Не удалось загрузить файл. Проверьте подключение и попробуйте ещё раз.','Impossible de charger le fichier. Vérifiez votre connexion et réessayez.');
@@ -201,8 +229,7 @@ art.addEventListener('touchend',e=>{
     const locale=locales[code];
     document.documentElement.lang=locale.tag;
     bindings.forEach(update=>update(code));
-    // Restore the fallback accessible name when no aria-label was provided in HTML.
-    if(code==='en') $('.intro .btn:not(.primary)').removeAttribute('aria-label');
+    $('.copy-status').textContent='';
     trigger.querySelector('use').setAttribute('href','#flag-'+code);
     trigger.querySelector('span').textContent=code.toUpperCase();
     trigger.setAttribute('aria-label',locale.prompt+', '+locale.name);
